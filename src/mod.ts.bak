@@ -1,0 +1,234 @@
+import { DependencyContainer } from "tsyringe";
+import { IPostDBLoadMod } from "@spt/models/external/IPostDBLoadMod";
+import { DatabaseServer } from "@spt/servers/DatabaseServer";
+import { IDatabaseTables } from "@spt/models/spt/server/IDatabaseTables"
+import { ITemplateItem, IProps } from "@spt/models/eft/common/tables/ITemplateItem"
+import { IPreSptLoadMod } from "@spt/models/external/IPreSptLoadMod";
+import { ILogger } from "@spt/models/spt/utils/ILogger";
+import { LogTextColor } from "@spt/models/spt/logging/LogTextColor";
+
+import configJson = require("../config.json");
+
+class Mod implements IPostDBLoadMod, IPreSptLoadMod {
+    modName: string
+    logger: ILogger
+    table: IDatabaseTables
+    items: Record<string, ITemplateItem>
+    locales: Record<string, Record<string, string>>
+    addedItems = 0
+    preSptLoad(container: DependencyContainer): void {
+        // get the logger from the server container
+        this.modName = "[TweakBox]"
+        this.logger = container.resolve<ILogger>("WinstonLogger");
+        this.logger.logWithColor(`${this.modName} Tweak's Tweaks`, LogTextColor.GREEN);
+    }
+
+    public postDBLoad(container: DependencyContainer): void {
+        // get database from server
+        const databaseServer = container.resolve<DatabaseServer>("DatabaseServer");
+
+        // Get all the in-memory json found in /assets/database
+        this.table = databaseServer.getTables();
+        this.items = this.table.templates.items
+        this.locales = this.table.locales.global
+
+        let compactSights = [
+            "5b31163c5acfc400153b71cb", // SIG Sauer ROMEO sight mount
+            "5a33b652c4a28232996e407c", // Trijicon RMR high profile mount
+            "61714b2467085e45ef140b2c", // Recknagel Era-Tac Sunshade mount for Aimpoint T-1 sights
+            "4330375080cfa3b0acf681c0", // Geissele Super Precision T1 Lower 1/3 Co-Witness mount (Black) | **EpicRangeTime-Weapons
+            "dc443bf6ab32570c69096e37", // Geissele Super Precision T1 Lower 1/3 Co-Witness mount (FDE) | **EpicRangeTime-Weapons
+        ]
+
+        let verticalForegrips = [
+            "5cda9bcfd7f00c0c0b53e900", // ASh-12 vertical foregrip
+            "5c7fc87d2e221644f31c0298", // BCM GUNFIGHTER MOD 3 vertical foregrip
+            "672e2e757efbbef26ff61046", // BCM GUNFIGHTER MOD 3 vertical foregrip (Blue tape) | **MoxoPixel-TacticalGearComponent
+            "672e2e7546454a975e0b7a3b", // BCM GUNFIGHTER MOD 3 vertical foregrip (FDE tape) | **MoxoPixel-TacticalGearComponent
+            "672e2e75ea372126f4fcb874", // BCM GUNFIGHTER MOD 3 vertical foregrip (reversed) | **MoxoPixel-TacticalGearComponent
+            "59f8a37386f7747af3328f06", // Fortis Shift tactical foregrip
+            "619386379fb0c665d5490dbe", // HK Sturmgriff foregrip
+            "5c87ca002e221600114cb150", // KAC vertical foregrip
+            "59fc48e086f77463b1118392", // Magpul RVG foregrip (Black)
+            "5fce0cf655375d18a253eff0", // Magpul RVG foregrip (FDE)
+            "64806bdd26c80811d408d37a", // RTM Osovets P-2 tactical foregrip
+            "64807a29e5ffe165600abc97", // RTM Osovets P-2 tactical foregrip (Khaki)
+            "5cf4fb76d7f00c065703d3ac", // RTM Pillau tactical foregrip
+            "648067db042be0705c0b3009", // RTM Pillau tactical foregrip (Sand)
+            "65169d5b30425317755f8e25", // RTM Pillau P-2 tactical foregrip (Red)
+            "672e2e756bdff59d722213c9", // SAKO Vertical Foregrip | **MoxoPixel-TacticalGearComponent
+            "672e2e755898793d805ec2c3", // SAKO Vertical Foregrip OD | **MoxoPixel-TacticalGearComponent
+            "5f6340d3ca442212f4047eb2", // Tactical Dynamics Skeletonized Foregrip
+            "661e52415be02310ed07a07a", // TangoDown Stubby BGV-QDK foregrip (Black)
+            "661e52b5b099f32c28003586", // TangoDown Stubby BGV-QDK foregrip (FDE)
+            "558032614bdc2de7118b4585", // TangoDown Stubby BGV-MK46K foregrip (Black)
+            "58c157c886f774032749fb06", // TangoDown Stubby BGV-MK46K foregrip (Stealth Grey)
+            "58c157be86f77403c74b2bb6", // TangoDown Stubby BGV-MK46K foregrip (FDE)
+            "661e52e29c8b4dadef008577", // TangoDown BGV-QDITI foregrip (Black)
+            "661e53149c8b4dadef008579", // TangoDown BGV-QDITI foregrip (FDE)
+            "591af28e86f77414a27a9e1d", // Viking Tactics UVG tactical foregrip
+            "5c1bc4812e22164bef5cfde7", // Zenit RK-0 tactical foregrip
+            "5c1bc5612e221602b5429350", // Zenit RK-1 tactical foregrip
+            "5c1cd46f2e22164bef5cfedb", // Zenit RK-1 tactical foregrip on B-25U mount
+            "5c1bc5af2e221602b412949b", // Zenit RK-2 tactical foregrip
+            "5c1bc5fb2e221602b1779b32", // Zenit RK-4 tactical foregrip
+            "5c1bc7432e221602b412949d", // Zenit RK-5 tactical foregrip
+            "5c1bc7752e221602b1779b34", // Zenit RK-6 tactical foregrip
+        ]
+
+        let compactAngledMount = [
+            "5649a2464bdc2d91118b45a8", // NcSTAR MPR45 Backup mount
+            "68bb6be346d4437fb40002e0", // Arisaka offset optic mount |**Eco-Attachment Emporium
+            "85a2077a2a40a73a0f95f74a", // Larue LT724 Angled CQB Micro T-1 mount | **EpicRangeTime-Weapons
+            "f07a16a89f1c954f72bbf50e" // Reptilia Offset mount for Aimpoint ACRO (Black) | **EpicRangeTime-Weapons
+        ]
+
+        let compactFlashlights = [
+            "57d17e212459775a1179a0f5", // Kiba Arms 25mm accessory ring mount
+            "6267c6396b642f77f56f5c1c", // Daniel Defense 25mm accessory ring mount
+            "672e2e75d122de1a20db31a5", // SureFire X300U-A Flashlight | **MoxoPixel-TacticalGearComponent
+            "672e2e75ec4a3496b64346c5", // Surefire M640U-BK-PRO Flashlight | **MoxoPixel-TacticalGearComponent
+            "672e2e759342d416e10caa10", // Surefire M640U-BK-PRO Flashlight offset | **MoxoPixel-TacticalGearComponent
+            "67b1eb6d91f8e59bc799beb1" // Surefire M640U-BK-PRO FDE Flashlight offset | **MoxoPixel-TacticalGearComponent
+        ]
+
+        this.addItemsToFilter(compactSights, "5649a2464bdc2d91118b45a8") //NcSTAR MPR45 Backup mount
+        this.addItemsToFilter(compactFlashlights, "5649a2464bdc2d91118b45a8") //NcSTAR MPR45 Backup mount
+        this.addItemsToFilter(compactAngledMount, "649ec2f3961514b22506b111", 1) //AK-12 railed dust cover
+
+        this.addItemWithItem("81ee14e532991b2b9993ae0e", "5a32aa8bc4a2826c6e06d737") // Reptilia 2.5mm RMR Riser for Trijicon RMR + Trijicon RMR reflex sight | **EpicRangeTime-Weapons
+        this.addItemWithItem("ac738256c846acc25b183a80", "5a32aa8bc4a2826c6e06d737") // Reptilia 2.5mm RMR Riser for Trijicon RMR (DDC) + Trijicon RMR reflex sight | **EpicRangeTime-Weapons
+        this.addItemWithItem("26f02172906cbaa1ae78e57d", "5a32aa8bc4a2826c6e06d737") // Reptilia 10mm RMR Riser for Trijicon RMR + Trijicon RMR reflex sight | **EpicRangeTime-Weapons
+        this.addItemWithItem("87690b1fadc788a959d42e46", "5a32aa8bc4a2826c6e06d737") // Reptilia 10mm RMR Riser for Trijicon RMR (DDC) + Trijicon RMR reflex sight | **EpicRangeTime-Weapons
+        this.addItemWithItem("5a1539825682a7fa06dc4243", "5a32aa8bc4a2826c6e06d737") // Holosun HS507C (Green reticle) + Trijicon RMR reflex sight | **Epic-SamSWAT Optics Port
+        this.addItemWithItem("2f5f355a48a470aeb12452b1", "5a32aa8bc4a2826c6e06d737") // Holosun HS507C (Red reticle) + Trijicon RMR reflex sight | **Epic-SamSWAT Optics Port
+        this.addItemWithItem("684ca7ab1a059f229b96e1a3", "5a32aa8bc4a2826c6e06d737") // Trijicon SRO reflex sight + Trijicon RMR reflex sight | **Echoes-of-Tarkov---Requisitions
+        this.addItemWithItem("684ca7a7dd567362e6a2d719", "5a32aa8bc4a2826c6e06d737") // Trijicon SRO reflex sight (FDE) + Trijicon RMR reflex sight | **Echoes-of-Tarkov---Requisitions
+
+        this.addItemWithItem("5649a2464bdc2d91118b45a8", "5bc09a18d4351e003562b68e") // NcSTAR MPR45 Backup mount + Magpul MBUS Gen2 flip-up rear sight
+        this.addItemWithItem("5649a2464bdc2d91118b45a8", "5bc09a30d4351e00367fb7c8") // NcSTAR MPR45 Backup mount + Magpul MBUS Gen2 flip-up front sight
+        this.addItemWithItem("68bb6be346d4437fb40002e0", "5649a2464bdc2d91118b45a8") // Arisaka offset optic mount + NcSTAR MPR45 Backup mount |**Eco-Attachment Emporium
+        this.addItemWithItem("85a2077a2a40a73a0f95f74a", "5649a2464bdc2d91118b45a8") // Larue LT724 Angled CQB Micro T-1 mount + NcSTAR MPR45 Backup mount | **EpicRangeTime-Weapons
+        this.addItemWithItem("f07a16a89f1c954f72bbf50e", "5649a2464bdc2d91118b45a8") // Reptilia Offset mount for Aimpoint ACRO (Black) + NcSTAR MPR45 Backup mount | **EpicRangeTime-Weapons
+
+        this.addItemWithItem("923987338260a1bb89e6a11b", "5b7be47f5acfc400170e2dd2") // Magpul M-LOK 2.5 inch rail (for bipods only) + Magpul M-LOK 2.5 inch rail | **EpicRangeTime-Weapons
+        this.addItemWithItem("8af8534244b4e4189d53bec2", "923987338260a1bb89e6a11b") // Magpul M-Lok bipod + Magpul M-LOK 2.5 inch rail (for bipods only) | **EpicRangeTime-Weapons
+        this.addItemWithItem("6269545d0e57f218e4548ca2", "5b7be47f5acfc400170e2dd2") // Magpul M-LOK Offset Light Mount + Magpul M-LOK 2.5 inch rail
+
+        this.addItemWithItem("672e2e75e352ae625453519b", "56def37dd2720bec348b456a") // FTX tactical device + SureFire X400 Ultra tactical flashlight with laser | **MoxoPixel-TacticalGearComponent
+
+        this.duplicateFilterToItem("5b7be47f5acfc400170e2dd2", "6269220d70b6c02e665f2635") // Magpul M-LOK 2.5 inch rail => Magpul M-LOK Cantilever Mount
+        this.duplicateFilterToItem("5b7be47f5acfc400170e2dd2", "6269545d0e57f218e4548ca2") // Magpul M-LOK 2.5 inch rail => Magpul M-LOK Offset Light Mount
+        this.duplicateFilterToItem("5b7be47f5acfc400170e2dd2", "669a6a4a525be1d2d004b8eb") // Magpul M-LOK 2.5 inch rail => Magpul M-LOK 0.93 inch rail
+        this.duplicateFilterToItem("5b7be47f5acfc400170e2dd2", "6529119424cbe3c74a05e5bb", 0, 4) // Magpul M-LOK 2.5 inch rail => MCX-SPEAR 6.8x51 upper reciever (canted mount slot)
+        this.duplicateFilterToItem("6184055050224f204c1da540", "682a97a707ec1d7ca369afc4", 1, 1) // Longbow 7.62x39 bolt-action rifle => FN SCAR-L MK2 .300 Blackout assault rifle | **Massivesoft-Guns
+        this.duplicateFilterToItem("5b2389515acfc4771e1be0c0", "5b2389515acfc4771e1be0c0", 1, 2) // Burris AR-P.E.P.R. 30mm ring scope mount
+        this.duplicateFilterToItem("6171407e50224f204c1da3c5", "6171407e50224f204c1da3c5", 1, 2) // Recknagel Era-Tac 30mm ring scope mount
+        this.duplicateFilterToItem("61713cc4d8e3106d9806c109", "61713cc4d8e3106d9806c109", 1, 2) // Recknagel Era-Tac 34mm ring scope mount
+
+        this.duplicateFilterToItem("5aa66a9be5b5b0214e506e89", "b2d57758abe9bb9345c58e4a") // Nightforce Magmount 34mm ring scope mount => Geissele Super Precision 34mm ring scope mount
+        this.duplicateFilterToItem("5aa66a9be5b5b0214e506e89", "67ea8b32e0d7701fc6bfc5bf") // Nightforce Magmount 34mm ring scope mount => Geissele Super Precision 34mm ring scope mount (DDC)
+        this.duplicateFilterToItem("5aa66a9be5b5b0214e506e89", "7af1b735539670b26a3fe68b") // Nightforce Magmount 34mm ring scope mount => Reptilia AUS 34mm ring scope mount (FDE)
+        this.duplicateFilterToItem("5aa66a9be5b5b0214e506e89", "e3dcf75199f821636a95cb9b") // Nightforce Magmount 34mm ring scope mount => Reptilia AUS 34mm ring scope mount (BLK)
+
+        this.duplicateFilterToItem("5c793fb92e221644f31bfb64", "9d387502b50d1f4b0fb8b0ce") // AR-15 Strike Industries Advanced Receiver Extension buffer tube => SAG Folding M4 Stock Adapter | **EpicRangeTime-Weapons
+        this.duplicateFilterToItem("5c793fb92e221644f31bfb64", "6761b213607f9a6f79017d41") // AR-15 Strike Industries Advanced Receiver Extension buffer tube => Singuard Arms AR-15 buffer tube (Anodized Red) | **WTT-Armory
+        this.duplicateFilterToItem("5c793fb92e221644f31bfb64", "676b4fbf3cb5dd69a908ccd0") // AR-15 Strike Industries Advanced Receiver Extension buffer tube => Singuard Arms AR-15 buffer tube | **WTT-Armory
+
+        this.duplicateFilterToItem("923987338260a1bb89e6a11b", "68d06cc7bc54e7c1b40cb9e1") // Magpul M-LOK 2.5 inch rail (for bipods only) => Zenit sports short rail section (side) | **EpicRangeTime-Weapons & **Eco-Attachment Emporium
+
+        this.duplicateFilterToItem("5b7be4895acfc400170e2dd5", "62de2e788a4caec6297ca400") // Magpul M-LOK 4.1 inch rail => Zenit sports long rail section (bottom) | **EpicRangeTime-Weapons
+        
+        this.duplicateItemParentFilterToItem("5c06595c0db834001a66af6c", "5b7be47f5acfc400170e2dd2") // L3Harris LA-5B/PEQ tactical device + Magpul M-LOK 2.5 inch rail
+        this.duplicateItemParentFilterToItem("57ac965c24597706be5f975c", "5c064c400db834001d23f468") // ELCAN SpecterDR 1x/4x scope + LaRue LT101 QD Tactical Picatinny Riser mount
+
+        this.duplicateItemParentFilterToItem("57cffb66245977632f391a99", "5c9a07572e221644f31c4b32") // Magpul M-LOK AFG tactical foregrip (Black) + AK Magpul Zhukov-U handguard (Black)
+        this.addItemsToFilter(verticalForegrips, "5b7be47f5acfc400170e2dd2") // Magpul M-LOK 2.5 inch rail
+
+        this.addItemToFilter("5649a2464bdc2d91118b45a8", "5b7be47f5acfc400170e2dd2") //NcSTAR MPR45 Backup mount + Magpul M-LOK 2.5 inch rail
+
+
+        this.items["5a78813bc5856700186c4abe"]._props.Ergonomics = 25 // M870 Magpul SGA polymer stock
+
+        this.items["588226d124597767ad33f787"]._props.Ergonomics = 8 // Magpul AFG tactical foregrip (Black)
+        this.items["588226d124597767ad33f787"]._props.Recoil = -3
+        this.items["588226dd24597767ad33f789"]._props.Ergonomics = 8 // Magpul AFG tactical foregrip (FDE)
+        this.items["588226dd24597767ad33f789"]._props.Recoil = -3
+        this.items["588226ef24597767af46e39c"]._props.Ergonomics = 8 // Magpul AFG tactical foregrip (Olive Drab)
+        this.items["588226ef24597767af46e39c"]._props.Recoil = -3
+        this.items["588226e62459776e3e094af7"]._props.Ergonomics = 8 // Magpul AFG tactical foregrip (Forest Green)
+        this.items["588226e62459776e3e094af7"]._props.Recoil = -3
+
+        this.items["5b2389515acfc4771e1be0c0"]._props.ExtraSizeUp = 0 // Burris AR-P.E.P.R. 30mm ring scope mount
+        this.items["5a37ca54c4a282000d72296a"]._props.ExtraSizeUp = 0 // JP Enterprises Flat-Top 30mm ring scope mount
+        this.logger.info(`${this.modName} Finished adding ${this.addedItems} items!`)
+
+        //clear all conflicts
+        // for (const itemId in this.items) {
+        //     this.items[itemId]._props.ConflictingItems = []
+        // }
+
+        this.items["befd7a2bbc07793f73133f2c"]._props.ConflictingItems = [] // Unity Tactical FAST LPVO 30mm ring scope mount | **EpicRangeTime-Weapons
+        this.items["b2d57758abe9bb9345c58e4a"]._props.ConflictingItems = [] // Geissele Super Precision 34mm ring scope mount | **EpicRangeTime-Weapons
+        this.items["67ea8b32e0d7701fc6bfc5bf"]._props.ConflictingItems = [] // Geissele Super Precision 34mm ring scope mount (DDC) | **EpicRangeTime-Weapons
+        this.items["55d5f46a4bdc2d1b198b4567"]._props.ConflictingItems = [] // AR-15 Colt A2 rear sight
+        this.items["5a34fbadc4a28200741e230a"]._props.ConflictingItems = [] // AR-10 JP Enterprises Gas System-6
+        this.items["5d00ef6dd7ad1a0940739b16"]._props.ConflictingItems = [] // AR-10 Noveske SWS N6 Split handguard
+        this.items["68dd9032a83c8f7ea2083f44"]._props.ConflictingItems = [] // Zenit Gas Block |**Eco-Attachment Emporium
+    }
+
+    public print(str: string): void {
+        console.log(str)
+    }
+
+    public fetchItemName(itemId: string, locale = "en"): string {
+        if (typeof this.locales[locale][`${itemId} Name`] !== "undefined") {
+            return this.locales[locale][`${itemId} Name`]
+        } else if (typeof this.locales["en"][`${itemId} Name`] !== "undefined") {
+            return this.locales["en"][`${itemId} Name`]
+        } else if (typeof this.items[itemId]?._props?.Name !== "undefined") {
+            return this.items[itemId]._props.Name // If THIS fails, the modmaker REALLY fucked up
+        } else {
+            return ""
+        }
+    }
+
+    public addItemToFilter(itemToAdd: string, itemToInsertInto: string, slot = 0): void {
+        if (!this.items[itemToInsertInto]._props.Slots[slot]._props.filters[0].Filter.includes(itemToAdd)) {
+            this.items[itemToInsertInto]._props.Slots[slot]._props.filters[0].Filter.push(itemToAdd)
+            this.addedItems++
+            if (configJson.verboseLogging)
+                this.logger.info(`${this.modName} Added ${this.fetchItemName(itemToAdd)} to ${this.fetchItemName(itemToInsertInto)}`)
+        }
+    }
+
+    public addItemsToFilter(itemsToAdd: string[], itemToInsertInto: string, slot = 0): void {
+        for (const itemToAdd of itemsToAdd) {
+            if (!this.items[itemToInsertInto]._props.Slots[slot]._props.filters[0].Filter.includes(itemToAdd)) {
+                this.addItemToFilter(itemToAdd, itemToInsertInto, slot)
+            }
+        }
+    }
+
+    public addItemWithItem(itemToAdd: string, itemToInsertWith: string): void {
+        for (const itemId in this.items)
+            for (const slot in this.items[itemId]._props.Slots)
+                if (this.items[itemId]._props.Slots[slot]._props.filters[0].Filter.includes(itemToInsertWith)) {
+                    this.addItemToFilter(itemToAdd, itemId, Number(slot))
+                }
+    }
+
+    public duplicateFilterToItem(itemToDuplicateFilter: string, itemToAdd: string, slot = 0, slotToAddTo = 0): void {
+        this.addItemsToFilter(this.items[itemToDuplicateFilter]._props.Slots[slot]._props.filters[0].Filter, itemToAdd, slotToAddTo)
+    }
+
+    public duplicateItemParentFilterToItem(itemToFindInFilter: string, itemFilterSource: string, slot = 0): void {
+        for (const itemId in this.items)
+            for (const slotF in this.items[itemId]._props.Slots)
+                if (this.items[itemId]._props.Slots[Number(slotF)]._props.filters[0].Filter.includes(itemToFindInFilter)) {
+                    this.addItemsToFilter(this.items[itemFilterSource]._props.Slots[slot]._props.filters[0].Filter, itemId, Number(slotF))
+                }
+    }
+}
+
+module.exports = { mod: new Mod() }

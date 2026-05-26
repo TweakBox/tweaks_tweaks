@@ -1,0 +1,18 @@
+{
+    "compilerOptions": {
+        "module": "commonjs",
+        "target": "es2020",
+        "noImplicitAny": true,
+        "removeComments": true,
+        "preserveConstEnums": true,
+        "sourceMap": true,
+        "ignoreDeprecations": "5.0",
+        "baseUrl": ".",
+        "paths": {
+            "tsyringe": ["G:/Escape from Tarkov 0.16.1.3 (SPT 3.11.3)/SPT_Data/Server/lib/external/tsyringe"],
+            "@spt/*": ["G:/Escape from Tarkov 0.16.1.3 (SPT 3.11.3)/SPT_Data/Server/lib/*"],
+            "@spt-aki/*": ["G:/Escape from Tarkov 0.16.1.3 (SPT 3.11.3)/SPT_Data/Server/lib/*"]
+        }
+    },
+    "include": ["src/**/*"]
+}
